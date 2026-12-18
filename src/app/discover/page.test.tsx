@@ -33,7 +33,8 @@ describe("Discover page", () => {
     expect(html).toContain("Tìm khách hàng");
     expect(html).toContain("Lịch sử tìm kiếm gần đây");
     expect(html).toContain("Đà Lạt · Homestay");
-    expect(html).toContain("Tìm thêm khách mới");
+    expect(html).toContain("Nhập danh sách doanh nghiệp");
+    expect(html).toContain("Quét nguồn Places tạm dừng");
   });
 
   it("restores session and marks active session in search history", async () => {

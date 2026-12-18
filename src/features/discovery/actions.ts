@@ -10,6 +10,7 @@ import { normalizeName } from "../../lib/lead";
 import { PlacesConfigError, PlacesService, PlacesTransportError, businessSearchResultSchema, type BusinessSearchResult, type ProviderDiagnostics } from "./provider";
 import { diagnosticsFromError, providerDiagnosticsSchema } from "./diagnostics";
 import { buildTextQuery, searchInputSchema } from "./query";
+import { allowLegacyPlacesWrites } from "./legacy-policy";
 import { canAddToInbox } from "./inbox";
 import { recordSeenPlaces, resolvePlacesStatus, type EnrichedSearchResult, type PlaceDiscoveryStatus } from "./seen-places";
 import { executeFindNewLeads, type FindNewLeadsStats } from "./find-new";
@@ -135,6 +136,7 @@ export async function restoreSearchSession(sessionId: string): Promise<SearchSta
 
 export async function searchBusinesses(_previous: SearchState, form: FormData): Promise<SearchState> {
   const actor = await requireActor();
+  if (!allowLegacyPlacesWrites()) return { results: [], error: "provider" };
   const actionType = field(form, "actionType") === "find_new" ? "find_new" : "standard";
   const parsed = searchInputSchema.safeParse({
     location: field(form, "location"),
@@ -265,6 +267,7 @@ export async function searchBusinesses(_previous: SearchState, form: FormData): 
 
 export async function addToInbox(form: FormData) {
   const actor = await requireActor();
+  if (!allowLegacyPlacesWrites()) redirect("/discover?error=source");
   const sessionId = z.string().uuid().parse(field(form, "sessionId"));
   const externalId = z.string().min(5).max(200).regex(/^[A-Za-z0-9_-]+$/).parse(field(form, "externalId"));
   const session = await db.searchSession.findFirst({ where: { id: sessionId, workspaceId: actor.workspaceId, provider: "google_places" } });
@@ -303,6 +306,7 @@ export async function setInboxStatus(form: FormData) {
 
 export async function createCrmLeadFromInbox(form: FormData) {
   const actor = await requireActor();
+  if (!allowLegacyPlacesWrites()) redirect("/discover?error=source");
   const id = z.string().uuid().parse(field(form, "id"));
   const businessName = z.string().trim().min(2).max(200).parse(field(form, "businessName"));
   const locationText = z.string().trim().max(250).parse(field(form, "locationText"));
@@ -325,6 +329,7 @@ export async function bulkImportToCrm(input: {
   externalIds: string[];
 }): Promise<{ success: boolean; importedCount: number; skippedCount: number; leadIds: string[]; error?: string }> {
   const actor = await requireActor();
+  if (!allowLegacyPlacesWrites()) return { success: false, importedCount: 0, skippedCount: 0, leadIds: [], error: "Nguồn chưa được cấp quyền lưu CRM" };
   const sessionId = z.string().uuid().parse(input.sessionId);
   const externalIds = z.array(z.string().min(5).max(200)).min(1).max(50).parse(input.externalIds);
 

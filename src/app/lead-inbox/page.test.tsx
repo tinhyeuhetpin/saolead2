@@ -6,4 +6,4 @@ vi.mock("../../lib/db", () => ({ db: { discoveredBusiness: { count: async () => 
 vi.mock("../../features/discovery/actions", () => ({ createCrmLeadFromInbox: async () => undefined, setInboxStatus: async () => undefined }));
 
 import LeadInbox from "./page";
-describe("Lead Inbox UI", () => { it("shows enrichment and CRM creation action", async () => { const html = renderToStaticMarkup(await LeadInbox({ searchParams: Promise.resolve({}) })); expect(html).toContain("Mây Homestay"); expect(html).toContain("0912345678"); expect(html).toContain("4.7/5"); expect(html).toContain("Create CRM Lead"); expect(html).toContain('name="businessName"'); }); });
+describe("Lead Inbox UI", () => { it("shows historical enrichment without CRM creation action", async () => { const html = renderToStaticMarkup(await LeadInbox({ searchParams: Promise.resolve({}) })); expect(html).toContain("Mây Homestay"); expect(html).toContain("0912345678"); expect(html).toContain("4.7/5"); expect(html).toContain("Chưa được phép nhập từ nguồn cũ"); expect(html).not.toContain("Create CRM Lead"); }); });

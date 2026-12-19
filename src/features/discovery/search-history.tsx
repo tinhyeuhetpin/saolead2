@@ -35,7 +35,7 @@ export function SearchHistory({
           <span>🕒</span>
           <span>Lịch sử tìm kiếm gần đây</span>
         </h2>
-        <span className="text-xs text-slate-500">Xem lại không tốn quota API</span>
+        <span className="text-xs text-slate-500">Lịch sử bộ lọc và số kết quả</span>
       </div>
       <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
         {sessions.map((s) => {
@@ -71,7 +71,7 @@ export function SearchHistory({
               </div>
               <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
                 <span className="text-[11px] text-slate-400">
-                  {isCurrent ? "Đang xem" : "Đã lưu trong DB"}
+                  {isCurrent ? "Đang xem" : "Lượt tìm trước"}
                 </span>
                 <Link
                   href={`/discover?session=${s.id}`}
@@ -81,7 +81,7 @@ export function SearchHistory({
                       : "text-blue-600 hover:bg-blue-50 hover:text-blue-700"
                   }`}
                 >
-                  {isCurrent ? "Đang mở" : "Xem lại"}
+                  {isCurrent ? "Đang mở" : "Mở bộ lọc"}
                 </Link>
               </div>
             </div>

@@ -57,56 +57,16 @@ export async function recordOutreachSent(data: {
 }) {
   const actor = await requireActor();
   const leadId = idSchema.parse(data.leadId);
-
-  const actType = data.channel === "ZALO" ? "ZALO" : data.channel === "FACEBOOK" ? "FACEBOOK" : data.channel === "CALL" ? "CALL" : "NOTE";
-  await db.activity.create({
-    data: {
-      leadId,
-      userId: actor.user.id,
-      type: actType,
-      summary: data.summary,
-    },
-  });
-
-  const currentLead = await db.lead.findFirst({
-    where: { id: leadId, workspaceId: actor.workspaceId },
-    select: { stage: true, businessName: true },
-  });
-
-  if (currentLead && (currentLead.stage === "NEW" || currentLead.stage === "QUALIFIED")) {
-    await db.lead.updateMany({
-      where: { id: leadId, workspaceId: actor.workspaceId },
-      data: { stage: "CONTACTED" },
-    });
-  }
-
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  const existingOpenTask = await db.task.findFirst({
-    where: { leadId, status: "OPEN" },
-  });
-
-  if (!existingOpenTask && currentLead) {
-    await db.task.create({
-      data: {
-        leadId,
-        assignedToId: actor.user.id,
-        title: `Follow-up phản hồi tiếp cận ${data.channel} của ${currentLead.businessName}`,
-        priority: "MEDIUM",
-        dueAt: tomorrow,
-      },
-    });
-  }
-
-
-  return { success: true };
+  // Legacy one-click workflow is suspended. No activity, stage or task writes.
+  // Authenticate the request before returning, including old cached clients.
+  void actor;
+  void leadId;
+  return { success: false };
 }
 
 export async function updateLeadPhone(data: { leadId: string; phone: string }) {
-  const actor = await requireActor();
-  await db.lead.updateMany({
-    where: { id: data.leadId, workspaceId: actor.workspaceId },
-    data: { phone: data.phone.trim() },
-  });
-  return { success: true };
+  await requireActor();
+  void data;
+  // The manual Contact form is the supported path; legacy outreach is suspended.
+  return { success: false };
 }
-

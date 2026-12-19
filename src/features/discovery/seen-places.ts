@@ -88,7 +88,8 @@ export async function resolvePlacesStatus(
   workspaceId: string,
   places: BusinessSearchResult[],
   knownNewIds?: Set<string>,
-  providedSeenMap?: Map<string, number>
+  providedSeenMap?: Map<string, number>,
+  strictSeen = false
 ): Promise<EnrichedSearchResult[]> {
   if (places.length === 0) return [];
   const placeIds = places.map((p) => p.externalId);
@@ -142,7 +143,7 @@ export async function resolvePlacesStatus(
       discoveryStatus = "REJECTED";
     } else if (hasInbox) {
       discoveryStatus = "INBOX";
-    } else if (knownNewIds ? knownNewIds.has(id) : seenCount <= 1) {
+    } else if (knownNewIds ? knownNewIds.has(id) : strictSeen ? !seenMap.has(id) : seenCount <= 1) {
       discoveryStatus = "NEW";
     } else {
       discoveryStatus = "SEEN_BEFORE";

@@ -33,9 +33,10 @@ export async function validatePublicUrl(value: string, resolveDns: DnsResolver =
   if (!(["http:", "https:"] as string[]).includes(url.protocol)) throw new WebsiteAuditError("INVALID_URL", "Unsupported protocol");
   if (url.username || url.password) throw new WebsiteAuditError("INVALID_URL", "Embedded credentials are not allowed");
   const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  const lookupHostname = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
   if (!hostname || hostname === "localhost" || hostname.endsWith(".localhost")) throw new WebsiteAuditError("UNSAFE_TARGET", "Local hostname is not allowed");
   let addresses: Array<{ address: string; family: number }>;
-  if (isIP(hostname)) addresses = [{ address: hostname, family: isIP(hostname) }];
+  if (isIP(lookupHostname)) addresses = [{ address: lookupHostname, family: isIP(lookupHostname) }];
   else {
     try { addresses = await resolveDns(hostname); } catch { throw new WebsiteAuditError("DNS_ERROR", "DNS resolution failed", { hostname }); }
   }

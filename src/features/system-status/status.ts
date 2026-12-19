@@ -10,7 +10,7 @@ type StatusDb = {
 
 export function placesConfigStatus(env: Record<string, string | undefined> = process.env) {
   const transport = env.PLACES_TRANSPORT === "direct-google" ? "direct-google" : "rapidapi";
-  const configured = transport === "rapidapi" ? Boolean(env.RAPIDAPI_KEY && env.RAPIDAPI_HOST) : Boolean(env.GOOGLE_MAPS_API_KEY);
+  const configured = transport === "rapidapi" ? Boolean(env.RAPIDAPI_KEY && (!env.RAPIDAPI_HOST || env.RAPIDAPI_HOST === "google-map-places-new-v2.p.rapidapi.com")) : Boolean(env.GOOGLE_MAPS_API_KEY);
   return { transport, configured };
 }
 export function openAIConfigStatus(env: Record<string, string | undefined> = process.env) { return { configured: Boolean(env.OPENAI_API_KEY), model: env.OPENAI_MODEL || "gpt-5.6-luna" }; }

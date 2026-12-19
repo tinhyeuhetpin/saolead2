@@ -396,3 +396,25 @@ model DiscoverySeenPlace {
   @@index([workspaceId, location, industry])
   @@index([workspaceId, provider, externalId])
 }
+
+// Public business directory, separate from customer/workspace records.
+model OpenDirectoryPlace {
+  id String @id
+  businessName String
+  nameNormalized String
+  area String
+  areaMatch String
+  industry String
+  address String?
+  phone String?
+  phoneSearch String?
+  hasPhone Boolean @default(false)
+  websiteUrl String?
+  confidence Float?
+  sourceRelease String
+  sourceProviders String
+  importedAt DateTime @default(now())
+  @@index([area, industry, hasPhone])
+  @@index([industry, hasPhone])
+  @@index([nameNormalized])
+}

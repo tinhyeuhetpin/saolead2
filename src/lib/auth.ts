@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ export async function createSession(userId: string) {
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires: expiresAt });
 }
 
-export async function getActor() {
+export const getActor = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const session = await db.session.findUnique({
@@ -39,7 +40,7 @@ export async function getActor() {
   const membership = session.user.memberships[0];
   if (!membership) return null;
   return { user: session.user, workspaceId: membership.workspaceId };
-}
+});
 
 export async function requireActor() {
   const actor = await getActor();

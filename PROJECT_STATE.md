@@ -4,6 +4,15 @@ Last updated: 2026-09-21
 Branch: main
 Last commit: `46b9c79 feat: improve concept diagnostics and report personalization` (pushed)
 
+## V2 checkpoint — 2026-12-18
+
+- Latest verified production baseline: `main @ 2801b2671053670c3c5d078f016b73881f255168`.
+- Development fork: `tinhyeuhetpin/saolead2` (verified against upstream baseline). V2 checkpoint for feature branch `codex/lead-v2-discovery-crm`: contact-first dashboard/list/detail, authorized TSV input, legacy Places/outreach suspended pending provider rights/security review, authenticated deployment SHA.
+- Validation and next work: [LEAD-V2-IMPLEMENTATION-LOG](docs/LEAD-V2-IMPLEMENTATION-LOG.md). Do not interpret historical checks below as current V2 production acceptance.
+- Production remains unchanged until guarded PR acceptance and deployment verification.
+
+---
+
 ## Current Phase
 Phase 3 — Discovery Infrastructure Hardening. Task H3 Discovery History & Find New Leads is code complete.
 

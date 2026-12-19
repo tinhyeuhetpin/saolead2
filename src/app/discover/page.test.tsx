@@ -23,6 +23,8 @@ vi.mock("../../features/discovery/actions", () => ({
   addToInbox: async () => undefined,
 }));
 
+vi.mock("../../features/open-directory/repository", async (original) => ({...await original<typeof import("../../features/open-directory/repository")>(),searchOpenDirectory: async () => ({available:true,catalogueTotal:0,total:0,page:1,rows:[],saved:[]})}));
+
 import Discover from "./page";
 
 describe("Discover page", () => {
@@ -33,6 +35,8 @@ describe("Discover page", () => {
     expect(html).toContain("Tìm khách hàng");
     expect(html).toContain("Lịch sử tìm kiếm gần đây");
     expect(html).toContain("Đà Lạt · Homestay");
+    expect(html).toContain("Tìm khách hàng mới");
+    expect(html).toContain("Kho doanh nghiệp đang chờ nhập dữ liệu");
     expect(html).toContain("Nhập danh sách doanh nghiệp");
     expect(html).toContain("Quét nguồn Places tạm dừng");
   });

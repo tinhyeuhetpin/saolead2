@@ -36,9 +36,9 @@ describe("Discover page", () => {
     expect(html).toContain("Lịch sử tìm kiếm gần đây");
     expect(html).toContain("Đà Lạt · Homestay");
     expect(html).toContain("Tìm khách hàng mới");
-    expect(html).toContain("Kho doanh nghiệp đang chờ nhập dữ liệu");
-    expect(html).toContain("Nhập danh sách doanh nghiệp");
-    expect(html).toContain("Quét nguồn Places tạm dừng");
+    expect(html).toContain("Google Maps trực tiếp");
+    expect(html).toContain("Tìm thêm khách chưa gặp");
+    expect(html).not.toContain("Kho doanh nghiệp đang chờ nhập dữ liệu");
   });
 
   it("restores session and marks active session in search history", async () => {

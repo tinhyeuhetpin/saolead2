@@ -41,7 +41,7 @@ export class PlacesTransportError extends Error {
 
 const placeSchema = z.object({ id: z.string().min(1), displayName: z.object({ text: z.string() }).optional(), formattedAddress: z.string().optional(), primaryType: z.string().optional(), location: z.object({ latitude: z.number(), longitude: z.number() }).optional() });
 const detailsSchema = placeSchema.extend({ nationalPhoneNumber: z.string().optional(), internationalPhoneNumber: z.string().optional(), websiteUri: z.string().url().optional(), rating: z.number().min(0).max(5).optional(), userRatingCount: z.number().int().nonnegative().optional(), regularOpeningHours: z.unknown().optional(), businessStatus: z.string().optional() });
-const searchResponseSchema = z.object({ places: z.array(placeSchema).optional().default([]), nextPageToken: z.string().optional().nullable() });
+const searchResponseSchema = z.object({ places: z.array(placeSchema).optional().default([]), nextPageToken: z.string().optional().nullable(), error: z.unknown().optional(), message: z.unknown().optional() }).strict().refine(v => v.error === undefined && v.message === undefined);
 const SEARCH_FIELD_MASK = "places.id,places.displayName,places.formattedAddress,places.location,nextPageToken";
 const DIRECT_SEARCH_FIELD_MASK = `${SEARCH_FIELD_MASK},places.primaryType`;
 const DETAIL_FIELD_MASK = "id,displayName,formattedAddress,nationalPhoneNumber,internationalPhoneNumber,websiteUri,rating,userRatingCount,regularOpeningHours,businessStatus";
@@ -107,7 +107,7 @@ function timeoutError(transport: PlacesTransport, operation: "text_search" | "de
 export class RapidApiPlacesTransport implements PlacesTransportAdapter {
   readonly name = "rapidapi" as const;
   lastDiagnostics: ProviderDiagnostics | null = null;
-  constructor(private readonly apiKey = process.env.RAPIDAPI_KEY, private readonly host = process.env.RAPIDAPI_HOST, private readonly request: typeof fetch = fetch) {}
+  constructor(private readonly apiKey = process.env.RAPIDAPI_KEY, private readonly host = process.env.RAPIDAPI_HOST || RAPIDAPI_EXPECTED_HOST, private readonly request: typeof fetch = fetch) {}
   async searchWithPagination(input: SearchBusinessesOptions): Promise<SearchResultWithPagination> {
     if (!this.apiKey) throw new PlacesConfigError(this.name, "RAPIDAPI_KEY missing");
     if (!this.host) throw new PlacesConfigError(this.name, "RAPIDAPI_HOST missing");
@@ -141,7 +141,7 @@ export class RapidApiPlacesTransport implements PlacesTransportAdapter {
     if (!response.ok) { const error = await errorDetails(response); throw new PlacesTransportError(this.name, "details", providerErrorKind(response.status), response.status, error.code, safeProviderMessage(error.message), duration, quota); }
     let body: unknown; try { body = await response.json(); } catch { throw new PlacesTransportError(this.name, "details", "MALFORMED_RESPONSE", response.status, "MALFORMED_RESPONSE", "Response is not JSON", duration, quota); }
     const parsed = detailsSchema.safeParse(body);
-    if (!parsed.success) throw new PlacesTransportError(this.name, "details", "MALFORMED_RESPONSE", response.status, "MALFORMED_RESPONSE", "Invalid Place Details response shape", duration, quota);
+    if (!parsed.success || parsed.data.id !== id) throw new PlacesTransportError(this.name, "details", "MALFORMED_RESPONSE", response.status, "MALFORMED_RESPONSE", "Invalid Place Details response shape or ID", duration, quota);
     this.lastDiagnostics = { transport: this.name, operation: "details", status: "SUCCESS", errorKind: null, httpStatus: response.status, providerCode: null, providerMessage: null, durationMs: duration, quota };
     return normalizeDetails(parsed.data);
   }
@@ -175,7 +175,7 @@ export class DirectGooglePlacesTransport implements PlacesTransportAdapter {
     const duration = Math.round(performance.now() - started);
     if (!response.ok) { const error = await errorDetails(response); throw new PlacesTransportError(this.name, "details", providerErrorKind(response.status), response.status, error.code, safeProviderMessage(error.message), duration); }
     const parsed = detailsSchema.safeParse(await response.json());
-    if (!parsed.success) throw new PlacesTransportError(this.name, "details", "MALFORMED_RESPONSE", response.status, "MALFORMED_RESPONSE", "Invalid Place Details response shape", duration);
+    if (!parsed.success || parsed.data.id !== id) throw new PlacesTransportError(this.name, "details", "MALFORMED_RESPONSE", response.status, "MALFORMED_RESPONSE", "Invalid Place Details response shape or ID", duration);
     this.lastDiagnostics = { transport: this.name, operation: "details", status: "SUCCESS", errorKind: null, httpStatus: response.status, providerCode: null, providerMessage: null, durationMs: duration, quota: null };
     return normalizeDetails(parsed.data);
   }

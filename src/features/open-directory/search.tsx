@@ -4,7 +4,7 @@ import { directoryAreas, directoryCategories, pageSize, type DirectoryFilters, t
 import { saveDirectoryPlace } from "./actions";
 
 export function DirectorySearch({filters,result,saveError}:{filters:DirectoryFilters;result:Awaited<ReturnType<typeof searchOpenDirectory>>;saveError?:string}) {
-  const href = (page:number) => "/discover?" + new URLSearchParams({...filters,page:String(page)}).toString();
+  const href = (page:number) => "/discover?" + new URLSearchParams({source:"open",...filters,page:String(page)}).toString();
   const pages = Math.max(1, Math.ceil(result.total/pageSize));
   const number = (n:number) => n.toLocaleString("vi-VN");
   return <section className="card p-5 space-y-4" id="open-directory">
@@ -13,12 +13,12 @@ export function DirectorySearch({filters,result,saveError}:{filters:DirectoryFil
       {result.available && result.catalogueTotal>0 && <span className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1 text-sm">{number(result.catalogueTotal)} địa điểm trong kho</span>}
     </div>
     <form method="get" action="/discover" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] items-end">
-      <div><label className="label" htmlFor="dir-area">Khu vực</label><select id="dir-area" name="area" defaultValue={filters.area}><option value="">Đức Trọng và Đà Lạt</option>{directoryAreas.map(a=><option key={a}>{a}</option>)}</select></div>
+      <input type="hidden" name="source" value="open"/><div><label className="label" htmlFor="dir-area">Khu vực</label><select id="dir-area" name="area" defaultValue={filters.area}><option value="">Đức Trọng và Đà Lạt</option>{directoryAreas.map(a=><option key={a}>{a}</option>)}</select></div>
       <div><label className="label" htmlFor="dir-industry">Ngành</label><select id="dir-industry" name="industry" defaultValue={filters.industry}><option value="">Tất cả ngành</option>{directoryCategories.map(c=><option key={c}>{c}</option>)}</select></div>
       <div><label className="label" htmlFor="dir-q">Tên / SĐT</label><input id="dir-q" name="q" defaultValue={filters.q} placeholder="Ví dụ: phân bón, cafe..." maxLength={120}/></div>
       <button className="btn">Tìm khách hàng</button>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="phone" value="yes" defaultChecked={filters.phone==="yes"}/> Chỉ hiện địa điểm có số</label>
-      <Link href="/discover" className="text-blue-700 text-sm self-center">Xóa bộ lọc</Link>
+      <Link href="/discover?source=open" className="text-blue-700 text-sm self-center">Xóa bộ lọc</Link>
     </form>
     {saveError && <p role="alert" className="bg-amber-50 text-amber-900 rounded-lg p-3 text-sm">{saveError==="archived" ? "Khách này đã được lưu và lưu trữ trước đó." : "Chưa lưu được khách hàng. Vui lòng thử lại."}</p>}
     {!result.available ? <p role="alert" className="bg-amber-50 text-amber-900 rounded-lg p-4 text-sm">Kho doanh nghiệp chưa kết nối được. Vui lòng thử lại sau.</p> :
